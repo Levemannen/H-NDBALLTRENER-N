@@ -1,5 +1,11 @@
 # Endringslogg
 
+## 3.3.1 – 29. november 2026
+
+- Rettet sideoverflow i diagrameditoren ved smal mobilskjerm og stor tekst. Lange ord i knapper kan nå brytes uten å stikke utenfor knappen.
+- Utvidet mobiltesten med ekstra bokstavavstand ved 320 px og 200 % tekst. Denne gjenskapte samme type feil lokalt før CSS-rettelsen og består etterpå.
+- Produksjonsbygg med versjonskontroll, 127 enhetstester og alle 11 mobilkombinasjoner bestod. Endringen er lokal; GitHub Pages er ikke publisert eller verifisert her.
+
 ## 3.3.0 – 27. november 2026
 
 - Lokal gjenoppretting av illustrasjonsutkast med konfliktkontroll og vern ved lagringsfeil.

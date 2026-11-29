@@ -81,6 +81,8 @@ main{flex:1;padding-bottom:28px;min-width:0}
 .court{display:block;width:100%;height:auto;max-height:410px;border-radius:14px}
 .court.editable{cursor:crosshair}
 .court.move-tool{touch-action:none;cursor:grab}
+/* Long Norwegian button labels must also shrink inside anonymous flex items. */
+[data-diagram-editor] button{min-width:0;overflow-wrap:anywhere}
 .player-label{fill:#fff;font-size:26px;font-weight:800;pointer-events:none}
 .diagram{display:grid;gap:8px}
 .legend,.meta{display:flex;gap:10px;justify-content:space-around;align-items:center;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:12px;background:#faffff}
