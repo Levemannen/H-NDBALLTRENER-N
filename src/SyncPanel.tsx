@@ -5,11 +5,13 @@ import {syncDecision,stableText} from './syncDecision';
 type Remote={revision:number;payload:Workspace};
 const configKey='handball.sync.config';
 const preferenceKey='handball.sync.automatic';
-export function SyncPanel({workspace,getLocal,replace,flush}:{workspace:Workspace;getLocal:()=>Workspace;replace:(w:Workspace)=>boolean;flush:()=>boolean}){
+export function SyncPanel({workspace,getLocal,replace,flush,onStatus}:{onStatus?:(s:string)=>void;workspace:Workspace;getLocal:()=>Workspace;replace:(w:Workspace)=>boolean;flush:()=>boolean}){
  const [config]=useState(()=>{try{return JSON.parse(localStorage.getItem(configKey)??'null') as {url:string;key:string}|null;}catch{return null;}});
  const [url,setUrl]=useState(config?.url??''),[key,setKey]=useState(config?.key??''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
  const [client,setClient]=useState<SupabaseClient|null>(()=>{try{return config?createClient(config.url,config.key):null;}catch{return null;}});
  const [user,setUser]=useState(''),[status,setStatus]=useState('Kun lagret på denne enheten'),[busy,setBusy]=useState(false),[conflict,setConflict]=useState<Remote|null>();
+ const [online,setOnline]=useState(navigator.onLine);
+ useEffect(()=>{const change=()=>setOnline(navigator.onLine);window.addEventListener('online',change);window.addEventListener('offline',change);return ()=>{window.removeEventListener('online',change);window.removeEventListener('offline',change);};},[]);
  const [enabled,setEnabled]=useState(()=>{try{return localStorage.getItem(preferenceKey)!=='false';}catch{return false;}});
  function setAutomatic(value:boolean){try{localStorage.setItem(preferenceKey,String(value));setEnabled(value);}catch{setStatus('Kunne ikke lagre synkroniseringsvalget.');}}
  async function disconnect(){generation.current++;try{localStorage.removeItem(configKey);await client?.auth.signOut({scope:'local'});}catch{setStatus('Frakoblet lokalt.');}finally{setClient(null);setUser('');setConflict(undefined);setPassword('');setBusy(false);setStatus('Prosjekt frakoblet – lag og spillere er beholdt');}}
@@ -46,6 +48,9 @@ export function SyncPanel({workspace,getLocal,replace,flush}:{workspace:Workspac
   }catch(e){setStatus('Synkronisering stoppet: '+((e as Error).message??'Nettverksfeil')+'. Lokale data beholdes.');}
   finally{inFlight.current=false;setBusy(false);}
  }
+ const synced=(()=>{try{return stableText(getLocal())===localStorage.getItem(baseKey);}catch{return false;}})();
+ const brief=conflict!==undefined?'Konflikt – velg versjon':!online?'Frakoblet · lagret lokalt':busy?'Synkroniserer …':status.startsWith('Synkronisering stoppet')?'Lagret lokalt · synkronisering feilet':!client||!user?'Lagret lokalt':synced?'Synkronisert':enabled?'Lagret lokalt · venter på synkronisering':'Lagret lokalt · automatisk synkronisering av';
+ useEffect(()=>{onStatus?.(brief);},[brief,onStatus]);
  const syncRef=useRef(sync);syncRef.current=sync;
  useEffect(()=>{if(!enabled||!user||conflict!==undefined)return;const t=setTimeout(()=>void syncRef.current(),1500);return ()=>clearTimeout(t);},[workspace,user,enabled,conflict]);
  useEffect(()=>{const run=()=>{if(document.visibilityState==='visible')void syncRef.current();};const timer=setInterval(run,30000);window.addEventListener('online',run);document.addEventListener('visibilitychange',run);return ()=>{clearInterval(timer);window.removeEventListener('online',run);document.removeEventListener('visibilitychange',run);};},[]);

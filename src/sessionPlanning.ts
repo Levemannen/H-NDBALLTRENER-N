@@ -30,23 +30,23 @@ export function sessionCheck(s:Session,exercises:Exercise[]){
 }
 export function equipmentList(s:Session,exercises:Exercise[]){const lines=s.items.flatMap(i=>{const e=exercises.find(e=>e.id===i.exerciseId);return e?(planningMeta(e).equipment??section(e,'Du trenger')):[];});return [...new Set(lines.map(l=>l.trim()).filter(Boolean))];}
 
-export function planBChoices(current:Exercise,s:Session,catalog:Exercise[],reason:string,options:{missingEquipment?:string;minutes?:number;known?:string[]}={}){
+export function planBChoices(current:Exercise,s:Session,catalog:Exercise[],reason:string,options:{missingEquipment?:string;minutes?:number;known?:string[];limit?:number}={}){
  const missing=(options.missingEquipment??'').toLocaleLowerCase('nb').split(',').map(x=>x.trim()).filter(Boolean);
  const skills=current.skillTags??current.skills;
  return catalog.filter(e=>e.id!==current.id&&!e.unresolved&&fits(e,s)&&(!options.minutes||!e.minutes||e.minutes[0]<=options.minutes)&&!missing.some(word=>(planningMeta(e).equipment??section(e,'Du trenger')).join(' ').toLocaleLowerCase('nb').includes(word))&&((e.skillTags??e.skills).some(t=>skills.includes(t))||e.categories.some(c=>current.categories.includes(c)))).map(e=>{
   const meta=planningMeta(e),reasons:string[]=[];let score=0;
   const prefer=(yes:boolean|undefined,points:number,text:string)=>{if(yes){score+=points;reasons.push(text);}};
   prefer(Boolean(e.players&&e.halls?.length&&e.coaches!==undefined),1,'Registrerte krav passer øktens rammer');
-  if(reason==='queue'){prefer(meta.queue==='lav',8,'Lav kø (redaksjonell vurdering)');prefer(meta.activity==='høy',3,'Høy aktivitet');prefer((meta.stations??0)>1,2,'Flere registrerte stasjoner');if(meta.queue==='høy')score-=12;}
+  if(reason==='queue'||reason==='activity'){prefer(meta.queue==='lav',8,'Lav kø (redaksjonell vurdering)');prefer(meta.activity==='høy',3,'Høy aktivitet');prefer((meta.stations??0)>1,2,'Flere registrerte stasjoner');if(meta.queue==='høy')score-=12;}
   if(reason==='easy')prefer(section(e,'Nivåtilpasning').some(x=>/lettere/i.test(x)),8,'Kilden beskriver en lettere tilpasning');
   if(reason==='easy'||reason==='poor'||reason==='restless')prefer(meta.complexity==='enkel',6,'Enkel organisering (redaksjonell vurdering)');
   if(reason==='hard')prefer(section(e,'Nivåtilpasning').some(x=>/vanskeligere/i.test(x)),6,'Kilden beskriver en vanskeligere tilpasning');
   if(reason==='coaches')prefer(meta.oneCoach===true||e.coaches===1,8,'Oppgitt egnet med én trener; kontroller organiseringen');
   if(reason==='space')prefer(Boolean(e.halls?.includes('liten')),8,'Oppgitt for liten hall');
-  if(reason==='fewer')prefer(Boolean(e.players&&e.players[0]<=playerCount(s)),6,'Registrert spillerkrav passer');
+  if(reason==='fewer'||reason==='more')prefer(Boolean(e.players&&e.players[0]<=playerCount(s)),6,'Registrert spillerkrav passer');
   if(reason==='restless'){prefer(meta.activity==='høy',3,'Høy aktivitet (redaksjonell vurdering)');prefer(options.known?.includes(e.id),5,'Tidligere registrert gjennomført');prefer(section(e,'Slik gjør dere').length>0&&section(e,'Slik gjør dere').length<=3,2,'Kort registrert instruksjon');}
   if(reason==='equipment')reasons.push('Kontroller utstyret: '+(equipmentList({...s,items:[{id:'preview',exerciseId:e.id,minutes:1,comment:''}]},[e]).join(', ')||'ikke oppgitt'));
   if(!e.players||!e.halls?.length||e.coaches===undefined)reasons.push('Noen krav er uavklart');
   return {exercise:e,score,reason:reasons.join(' · ')||'Samme ferdighet eller kategori; vurder tilpasning'};
- }).sort((a,b)=>b.score-a.score).slice(0,3);
+ }).sort((a,b)=>b.score-a.score).slice(0,options.limit??3);
 }

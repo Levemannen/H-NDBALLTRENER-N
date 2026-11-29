@@ -1,5 +1,16 @@
 # Endringslogg
 
+## 3.3.0 – 27. november 2026
+
+- Lokal gjenoppretting av illustrasjonsutkast med konfliktkontroll og vern ved lagringsfeil.
+- Avgrenset angre beholdes ved navigasjon i samme åpne app; synlig lagrings- og synkroniseringsstatus.
+- Kompakt planlegger, forhåndskontroll og kort treningstekst med ett trykk og riktige tidsintervaller.
+- Samlede hallkontroller, kort kildeinstruksjon og kildebasert progresjonsvalg.
+- Konkret forhåndsvisning av minimale lagendringer og kompakte gruppevisninger.
+- Utvidbar Plan B og periode-/månedsoversikt over planlagt og målt aktivitet.
+- 24 nye enhetstester, nye nettleserscenarioer og målte før-/etterforløp.
+
+Se RAPPORT-3.3.0.md for testresultater, bilder og begrensninger. Kun lokal leveranse.
 ## 3.2.1 – 26. november 2026
 
 - Avgrenset angre med konfliktkontroll og bevaring av nyere oppmøte, lag og timerhistorikk.

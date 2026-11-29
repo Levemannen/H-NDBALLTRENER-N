@@ -1,3 +1,4 @@
+import {canLeaveIllustration} from './illustrationDraft';
 import {useEffect,useRef,useState} from 'react';
 export function Updates({route,flush,error,active=false}:{route:string;flush:()=>boolean;error:string;active?:boolean}){
  const [waiting,setWaiting]=useState<ServiceWorker>(),[changed,setChanged]=useState(false),[later,setLater]=useState(false),[last,setLast]=useState('Ikke kontrollert ennå'),[message,setMessage]=useState('');
@@ -7,7 +8,7 @@ export function Updates({route,flush,error,active=false}:{route:string;flush:()=
   if(!navigator.onLine){setMessage('Du er frakoblet. Prøver igjen når nettet er tilbake.');return;}
   try{const reg=await navigator.serviceWorker.getRegistration();if(!reg){setMessage('Oppdateringssjekk er tilgjengelig i den installerte produksjonsappen.');return;}await reg.update();setLast(new Date().toLocaleString('nb-NO'));if(reg.waiting)setWaiting(reg.waiting);setMessage(reg.waiting?'Ny versjon er klar.':'Sjekket etter ny versjon. En nedlasting kan fortsatt pågå.');}catch{setMessage('Kunne ikke sjekke nå. Appen fungerer fortsatt offline. Prøv igjen senere.');}
  }
- function activate(){if(activating.current||!latest.current())return;activating.current=true;if(changed){location.reload();return;}waiting?.postMessage('ACTIVATE_UPDATE');}
+ function activate(){if(activating.current||!canLeaveIllustration()||!latest.current())return;activating.current=true;if(changed){location.reload();return;}waiting?.postMessage('ACTIVATE_UPDATE');}
  useEffect(()=>{
   const ready=(event:Event)=>{setWaiting((event as CustomEvent<ServiceWorker>).detail);setMessage('Ny versjon er ferdig lastet ned.');};
   let wasControlled=Boolean(navigator.serviceWorker?.controller);

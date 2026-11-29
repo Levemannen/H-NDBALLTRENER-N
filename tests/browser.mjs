@@ -1,3 +1,4 @@
+import {flow330} from './browser-flow330.mjs';
 import {quality321} from './browser-quality321.mjs';
 import {workflow320} from './browser-workflow320.mjs';
 import {testSync} from './browser-sync.mjs';
@@ -48,7 +49,7 @@ try{
   await page.getByRole('button',{name:'Lukk',exact:true}).click();await page.getByLabel('Minutter',{exact:true}).first().fill('13');await page.getByRole('button',{name:'Flytt ned',exact:true}).first().click();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('handballtrenern.v3'))?.teams[0].draft.items.length===3);await noOverflow();
   await page.reload();await page.getByRole('button',{name:'Fortsett forrige trening'}).click();assert.equal(await page.getByLabel('Navn',{exact:true}).inputValue(),'Testøkt '+width);assert.equal(await page.getByLabel('Minutter',{exact:true}).nth(1).inputValue(),'13');
-  await page.getByRole('button',{name:'Dupliser øvelse',exact:true}).first().click();await page.getByRole('button',{name:'Lagre trening',exact:true}).click();await page.getByRole('heading',{name:'Mine treninger'}).waitFor();
+  await page.getByRole('button',{name:'Avansert planlegging',exact:true}).click();await page.getByRole('button',{name:'Dupliser øvelse',exact:true}).first().click();await page.getByRole('button',{name:'Lagre trening',exact:true}).click();await page.getByRole('heading',{name:'Mine treninger'}).waitFor();
   let stored=await readStored(page);assert.equal(stored.sessions[0].items.length,4);assert.equal(stored.draft.items.length,0);
   await page.goto(url+'#/lag');
   for(let i=0;i<6;i++){await page.getByRole('textbox',{name:'Spillernavn',exact:true}).first().fill('Testspiller '+i);await page.locator('form select').first().selectOption(String([1,1,2,2,2,4][i]));await page.getByRole('button',{name:'Legg til spiller'}).click();}
@@ -74,5 +75,5 @@ try{
  if(!process.env.WORKFLOW_ONLY&&!process.env.ROSTER_ONLY&&!process.env.V3_ONLY&&!process.env.SYNC_ONLY)await auditDiagrams(browser,url);
  if(!process.env.WORKFLOW_ONLY&&!process.env.ROSTER_ONLY&&!process.env.V3_ONLY&&!process.env.AUDIT_ONLY)await testSync(browser,url);
  if(!process.env.WORKFLOW_ONLY&&!process.env.V3_ONLY&&!process.env.AUDIT_ONLY&&!process.env.SYNC_ONLY){await testRosters(browser,url,value=>rosterOverride=value,()=>++revision);await testActualRoster(browser,url,value=>rosterOverride=value);}
- if(process.env.WORKFLOW_ONLY||(!process.env.ROSTER_ONLY&&!process.env.V3_ONLY&&!process.env.AUDIT_ONLY&&!process.env.SYNC_ONLY)){await workflow320(browser,url,()=>++revision);await quality321(browser,url);await quality321(browser,url,1280);}
+ if(process.env.WORKFLOW_ONLY||(!process.env.ROSTER_ONLY&&!process.env.V3_ONLY&&!process.env.AUDIT_ONLY&&!process.env.SYNC_ONLY)){await workflow320(browser,url,()=>++revision);await quality321(browser,url);await quality321(browser,url,1280);await flow330(browser,url);}
 }finally{await browser?.close();server.close();}
