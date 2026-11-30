@@ -65,7 +65,7 @@ export function Court({diagram=blankDiagram,onPlace,onSelect,onMove,selected}:{d
       }:undefined} onPointerUp={onMove?release:undefined} onPointerCancel={onMove?release:undefined}>
       <title>{symbols[m.kind]} {m.label}</title>
       {selected===m.id&&<circle r="23" fill="none" stroke="#262c39" strokeDasharray="3 4"/>}
-      {m.kind==='player'&&<><circle r="20" fill={m.team?'#be2c42':'#0761b7'} stroke="white" strokeWidth="2"/><text textAnchor="middle" dominantBaseline="central" className="player-label" style={m.label.length>2?{fontSize:Math.max(8,23-m.label.length*2)}:undefined}>{m.label}</text></>}
+      {m.kind==='player'&&<>{m.team?<rect x="-20" y="-20" width="40" height="40" rx="4" fill="#be2c42" stroke="white" strokeWidth="2"/>:<circle r="20" fill="#0761b7" stroke="white" strokeWidth="2"/>}<text textAnchor="middle" dominantBaseline="central" className="player-label" style={m.label.length>2?{fontSize:Math.max(8,23-m.label.length*2)}:undefined}>{m.label}</text></>}
       {m.kind==='keeper'&&<><rect x="-18" y="-18" width="36" height="36" rx="8" fill="#136346" stroke="white" strokeWidth="2"/><text textAnchor="middle" dominantBaseline="central" className="player-label">{m.label||'M'}</text></>}
       {m.kind==='cone'&&<path d="M-12 11L0-15L12 11Z" fill="#fa9216" stroke="#fff5d8"/>}
       {m.kind==='empty'&&<circle r="19" fill="#e5fbdf" fillOpacity=".6" stroke="#14803e" strokeWidth="2.5" strokeDasharray="5 4"/>}

@@ -43,7 +43,7 @@ try{
   await page.goto(url);console.log('Loaded',width);await page.evaluate(()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Service worker not ready')),15000))]));console.log('Offline ready',width);
   const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);
   await noOverflow();
-  await page.goto(url+'#/lag-trening');await page.getByLabel('Navn',{exact:true}).fill('Testøkt '+width);await page.getByLabel('Forventet spillerantall').fill('15');await page.getByLabel('Antall trenere').fill('1');
+  await page.goto(url+'#/lag-trening');await page.getByLabel('Navn',{exact:true}).fill('Testøkt '+width);await page.getByLabel('Forventet spillerantall').fill('15');await page.getByRole('button',{name:'Avansert planlegging',exact:true}).click();await page.getByLabel('Antall trenere').fill('1');
   await page.getByRole('button',{name:'Legg til øvelse',exact:true}).click();
   await page.getByLabel('Søk etter øvelser').fill('spill og løp');await page.locator('.picker button').first().click();await page.locator('.picker button').first().click();await page.locator('.picker button').first().click();
   await page.getByRole('button',{name:'Lukk',exact:true}).click();await page.getByLabel('Minutter',{exact:true}).first().fill('13');await page.getByRole('button',{name:'Flytt ned',exact:true}).first().click();

@@ -1,6 +1,6 @@
 # Håndballtrener’n
 
-Siste lokale feilretting: [3.3.1 – mobilbredde i diagrameditoren](CHANGELOG.md). Se også [3.3.0 – trenerflyt](RAPPORT-3.3.0.md) for funksjonalitet, tester og kjente begrensninger. Endringene er klargjort lokalt; publisering gjøres av eieren.
+Ny lokal funksjonsutgivelse: [3.4.0 – fra øvelsesbank til ferdig trening](RELEASE_NOTES_3.4.0.md). Se [kvalitetsrapporten](QA_REPORT_3.4.0.md), [øvelsesgjennomgangen](EXERCISE_AUDIT_3.4.0.md) og [åpne kildeavklaringer](EXERCISE_CLARIFICATIONS.md). Publisering gjøres av eieren.
 
 Norsk React/TypeScript/Vite-app for håndballtrening, flere lag, SVG-øvelsesbank og offlinebruk. Appversjonen kommer kun fra package.json. Konto og ekstern KI er ikke nødvendig. Valgfri privat synkronisering er beskrevet i [SYNC.md](SYNC.md).
 
@@ -28,7 +28,7 @@ node scripts/diagram-report.mjs
 
 Nettlesertestene starter en isolert server under /handball/ og bruker syntetiske spillere. De åpner aldri den vanlige appens brukerdata. EDGE_PATH kan peke til Edge. SCREENSHOT_DIR lagrer skjermbilder ved 360, 390, 768 og 1280 px samt oversikter over alle 122 illustrasjoner. V3_ONLY, AUDIT_ONLY og SYNC_ONLY avgrenser feilsøking; full godkjenning bruker ingen av disse.
 
-Mobiltesten kontrollerer 320, 360, 390, 412, 768 og 1280 px, mørk visning, 200 % tekst og simulert tvungen mørk visning. Den sjekker elementoverlapp og faktisk visningsbredde og lagrer bilder i `qa/3.0.1/` (git-ignorert). Nettlesertesten tester også automatisk spillerimport, offlinebruk og PWA-oppdatering med nye JS- og CSS-adresser. `ROSTER_ONLY=1` avgrenser nettlesertesten til import; `MOBILE_MODE=large` avgrenser mobiltesten ved feilsøking.
+Mobiltesten kontrollerer 320, 360, 390, 412, 430, 768 og 1280 px, mørk visning, 200 % tekst og simulert tvungen mørk visning. Den sjekker elementoverlapp og faktisk visningsbredde og lagrer bilder i `qa/3.0.1/` (git-ignorert). Nettlesertesten tester også automatisk spillerimport, offlinebruk og PWA-oppdatering med nye JS- og CSS-adresser. `ROSTER_ONLY=1` avgrenser nettlesertesten til import; `MOBILE_MODE=large` avgrenser mobiltesten ved feilsøking.
 
 ## Arbeidsflyten i 3.2
 

@@ -35,8 +35,10 @@ function near(a:string,b:string){
   return short.slice(i)===long.slice(i+1);
 }
 const roots:Record<string,string>={pasninger:'pasning',pasningene:'pasning',finter:'fint',finta:'fint',kontringer:'kontring',bevege:'beveg',bevegelse:'beveg'};
+const synonyms=[['keeper','malvakt'],['snapp','avskjaering','brytepasning'],['fint','finter','retningsforandring'],['spillbarhet','bevegelseutenball'],['mage','core','kjernemuskulatur','kjerne']];
 export function searchScore(e:Exercise,query:string){
   let q=words(query).join(' ');
+  q=q.replace(/bryte pasning/g,'brytepasning').replace(/bevegelse uten ball/g,'bevegelseutenball');
   if(!q)return 1;
   const count=q.match(/\b(\d+) spillere?\b/);
   if(count){
@@ -65,9 +67,8 @@ export function searchScore(e:Exercise,query:string){
     else if(tokens.includes(word))score+=8;
     else if(root.length>=3&&tokens.some(t=>t.startsWith(root)))score+=5;
     else if(tokens.some(t=>near(root,t)))score+=2;
-    else return 0;
+    else {const alternatives=synonyms.find(group=>group.includes(word))??[];if(alternatives.some(term=>term==='bevegelseutenball'?body.includes('bevegelse uten ball'):term==='brytepasning'?/bryt.*pasning/.test(body):tokens.some(t=>t.startsWith(term))))score+=6;else return 0;}
   }
   return score;
 }
 export const searchBank=(exercises:Exercise[],query:string)=>exercises.map(e=>({e,score:searchScore(e,query)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.e);
-

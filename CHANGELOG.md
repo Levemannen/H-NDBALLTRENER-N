@@ -1,5 +1,15 @@
 # Endringslogg
 
+## 3.4.0 – 30. november 2026
+
+- Kompakt planlegging, direkte minuttjustering, utvidbare øvelseskort og vedvarende tidsoversikt.
+- Felles eksportmodell med kort/full tekst, PDF, flersidig PNG, forhåndsvisning og delingsfallback.
+- Søkesynonymer, aktivitetsfilter og kompatibilitet med eldre lagrede filtre.
+- Trenerfokus i hallen og ulike former på spillersymboler.
+- Redaksjonell gjennomgang med tydelig merkede tillegg og egen liste over uavklarte kildespørsmål.
+
+Se RELEASE_NOTES_3.4.0.md og QA_REPORT_3.4.0.md for tester og avgrensninger. Kun lokal leveranse.
+
 ## 3.3.1 – 29. november 2026
 
 - Rettet sideoverflow i diagrameditoren ved smal mobilskjerm og stor tekst. Lange ord i knapper kan nå brytes uten å stikke utenfor knappen.
