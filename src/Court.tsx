@@ -1,4 +1,7 @@
-import {useId,useRef,useState, type MouseEvent, type PointerEvent} from 'react';
+import {parseIllustrationDraft,registerDraftGuard} from './illustrationDraft';
+import {downloadJSON} from './workspace';
+import {checkedWrite} from './storage';
+import {useEffect,useId,useRef,useState, type MouseEvent, type PointerEvent} from 'react';
 import {type Diagram,type Point,type SymbolKind,uid} from './model';
 import {reviewed,originalDiagram,nextPosition} from './diagrams';
 import generated from './illustrations.json';
@@ -84,16 +87,25 @@ export function DiagramCard({diagram,steps=true}:{diagram?:Diagram;steps?:boolea
   </div>:<p className="muted">Baneplassholder · ingen illustrasjon lagt inn</p>}
   {steps&&diagram===originalDiagram&&<div className="row wrap"><button aria-pressed={after} onClick={()=>setAfter(!after)}>{after?'Vis startposisjoner':'Vis den nye tomme plassen'}</button>{after&&<p className="muted">Spiller 1 har løpt til tom kjegle. Kjegla ved spillerens startposisjon er nå ledig.</p>}</div>}</div>;
 }
-export function DiagramEditor({initial,onSave,onClose}:{initial?:Diagram;onSave:(d:Diagram)=>void;onClose:()=>void}){
+export function DiagramEditor({initial,onSave,onClose,draftKey}:{initial?:Diagram;draftKey?:string;onSave:(d:Diagram)=>boolean|void;onClose:()=>void}){
   const [history,setHistory]=useState(()=>({frames:[structuredClone(initial??blankDiagram)],index:0}));
   const d=history.frames[history.index];
+  const base=useRef(JSON.stringify(initial??blankDiagram)),last=useRef<string|null>(null),unreadable=useRef(false),error=useRef('');
+  const [draftMessage,setDraftMessage]=useState(''),[recover,setRecover]=useState<ReturnType<typeof parseIllustrationDraft>>();
+  useEffect(()=>{if(!draftKey)return;try{last.current=localStorage.getItem(draftKey);if(last.current)setRecover(parseIllustrationDraft(last.current));}catch{unreadable.current=true;setDraftMessage('Lagret utkast kunne ikke leses. Det er beholdt; last det ned før du erstatter det.');}},[draftKey]);
+  function persist(next:Diagram){if(recover){if(!confirm('Erstatte det tidligere illustrasjonsutkastet med denne endringen?'))return false;setRecover(undefined);}if(!draftKey)return true;try{if(unreadable.current)throw Error('Det eldre utkastet kunne ikke leses og overskrives ikke.');const text=JSON.stringify({version:1,base:base.current,diagram:next});checkedWrite(localStorage,draftKey,last.current,text);last.current=text;error.current='';setDraftMessage('Illustrasjonsutkast lagret lokalt. Bruk Lagre illustrasjon for å ta det i bruk.');}catch(e){error.current=(e as Error).message;setDraftMessage('Utkastet kunne ikke lagres: '+error.current);}return true;}
+  useEffect(()=>{const owner={};const allow=()=>!error.current||confirm('Illustrasjonsutkastet er ikke lagret. Forlate editoren og miste disse endringene?');const remove=registerDraftGuard(owner,allow);const before=(e:BeforeUnloadEvent)=>{if(error.current){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',before);return ()=>{remove();window.removeEventListener('beforeunload',before);};},[]);
+  function finish(){if(base.current!==JSON.stringify(initial??blankDiagram)&&!confirm('Illustrasjonen er endret siden dette utkastet ble laget. Erstatte den lagrede illustrasjonen med utkastet?'))return;if(onSave(d)===false)return;if(draftKey&&!unreadable.current)try{checkedWrite(localStorage,draftKey,last.current,null);}catch{}error.current='';}
+
   function set(diagram:Diagram){
+    if(!persist(diagram))return;
     setHistory(h=>{
       const frames=[...h.frames.slice(Math.max(0,h.index-48),h.index+1),diagram];
       return {frames,index:frames.length-1};
     });
   }
   function step(direction:number){
+    if(!persist(history.frames[Math.max(0,Math.min(history.frames.length-1,history.index+direction))]))return;
     setHistory(h=>({...h,index:Math.max(0,Math.min(h.frames.length-1,h.index+direction))}));
     setStart(undefined);
   }
@@ -117,10 +129,10 @@ export function DiagramEditor({initial,onSave,onClose}:{initial?:Diagram;onSave:
       select(id);
     }
   }
-  return <section className="panel stack">
-    <h2>Rediger illustrasjon</h2>
+  return <section className="panel stack" data-diagram-editor>
+    <h2>Rediger illustrasjon</h2>{recover&&<div className="notice"><p>Du har et ulagret illustrasjonsutkast.{recover.base!==JSON.stringify(initial??blankDiagram)?' Den lagrede illustrasjonen har endret seg siden utkastet ble laget.':''}</p><button type="button" onClick={()=>{base.current=recover.base;setHistory({frames:[recover.diagram],index:0});setRecover(undefined);setDraftMessage('Utkast hentet. Lagre når du er ferdig.');}}>Gjenoppta illustrasjonsutkast</button></div>}{draftMessage&&<p role="status">{draftMessage}</p>}{unreadable.current&&<button type="button" onClick={()=>downloadJSON({raw:last.current},'uleselig-illustrasjonsutkast.json')}>Last ned eldre utkast som reserve</button>}{draftKey&&<button type="button" onClick={()=>downloadJSON({version:1,base:base.current,diagram:d},'illustrasjonsutkast.json')}>Last ned illustrasjonsutkast</button>}
     <div className="fields">
-      <label>Bane<select value={d.court} onChange={e=>set({...d,court:e.target.value as Diagram['court']})}><option value="full">Hel bane</option><option value="half">Halv bane</option><option value="crop">Utsnitt</option></select></label>
+      <label>Bane<select aria-label="Bane" value={d.court} onChange={e=>set({...d,court:e.target.value as Diagram['court']})}><option value="full">Hel bane</option><option value="half">Halv bane</option><option value="crop">Utsnitt</option></select></label>
       <label>Verktøy<select value={tool} onChange={e=>{setTool(e.target.value as typeof tool);setStart(undefined);}}><option value="select">Velg / flytt</option>{Object.entries(symbols).map(([v,l])=><option key={v} value={v}>{l}</option>)}{Object.entries(arrowLabels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
       <label>Tekst / draktnummer<input value={label} maxLength={24} onChange={e=>setLabel(e.target.value)}/></label>
       <label>Rolle for nye spillere<select value={team} onChange={e=>setTeam(Number(e.target.value) as 0|1)}><option value="0">Angrep (blå)</option><option value="1">Forsvar (rød)</option></select></label>
@@ -140,6 +152,6 @@ export function DiagramEditor({initial,onSave,onClose}:{initial?:Diagram;onSave:
       {(mark||arrow)&&<button onClick={()=>{const id=uid();set(mark?{...d,marks:[...d.marks,{...mark,id,x:Math.min(100,mark.x+4),y:Math.min(100,mark.y+4)}]}:{...d,arrows:[...d.arrows,{...structuredClone(arrow!),id}]});select(id);}}>Dupliser element</button>}
       {(mark||arrow)&&<button onClick={()=>{set({...d,marks:d.marks.filter(m=>m.id!==selected),arrows:d.arrows.filter(a=>a.id!==selected)});select('');}}>Fjern element</button>}
     </div>
-    <div className="row wrap"><button className="primary" onClick={()=>onSave(d)}>Lagre illustrasjon</button><button onClick={onClose}>Avbryt</button></div>
+    <div className="row wrap"><button className="primary" onClick={finish}>Lagre illustrasjon</button><button onClick={()=>{if(!error.current||confirm('Utkastet er ikke lagret. Lukke likevel?'))onClose();}}>Avbryt</button></div>
   </section>;
 }

@@ -81,6 +81,8 @@ main{flex:1;padding-bottom:28px;min-width:0}
 .court{display:block;width:100%;height:auto;max-height:410px;border-radius:14px}
 .court.editable{cursor:crosshair}
 .court.move-tool{touch-action:none;cursor:grab}
+/* Long Norwegian button labels must also shrink inside anonymous flex items. */
+[data-diagram-editor] button{min-width:0;overflow-wrap:anywhere}
 .player-label{fill:#fff;font-size:26px;font-weight:800;pointer-events:none}
 .diagram{display:grid;gap:8px}
 .legend,.meta{display:flex;gap:10px;justify-content:space-around;align-items:center;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:12px;background:#faffff}
@@ -157,3 +159,25 @@ button,.button{max-width:100%;overflow-wrap:break-word}summary{min-height:44px;l
 @media(forced-colors:active){button,.button,.panel,.picker-card,.nav{border:1px solid ButtonText}.court{forced-color-adjust:none}.nav a[aria-current]{outline:2px solid Highlight}.chip,.notice{color:CanvasText;background:Canvas}}
 
 .hall-fields{border:0;padding:0;margin:0;min-width:0}.hall-fields:disabled{opacity:.7}
+/* 3.3: compact coaching flow, with existing advanced controls retained. */
+.quick-plan .planner-extra{display:none}
+.planner-actions{background:var(--white);padding:8px;border:1px solid var(--line);border-radius:12px}
+.planner-actions button{flex:1 1 130px;min-height:44px}
+.storage-brief{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 16px;font-size:.85rem;color:var(--navy);background:var(--pale)}
+.preflight,.hall-instruction{border-left:3px solid var(--blue);padding:8px 12px;background:var(--white);border-radius:8px}
+.preflight p,.hall-instruction p{margin:6px 0;font-size:.92rem}
+.hall-caption{font-size:.85rem;margin:0}
+.session-runner h1{font-size:clamp(1.35rem,6vw,2rem);margin:4px 0}
+.session-runner .timer{padding:12px;gap:8px}
+.session-runner .timer p{margin:4px 0;font-size:.85rem}
+.session-runner .timer .row.wrap:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.session-runner .timer button{min-height:48px;padding:10px 6px}
+.session-runner .timer button:last-child{grid-column:3;grid-row:1}
+.session-runner .timer button:first-child{grid-column:1;grid-row:1}
+.session-runner .timer button:nth-child(5){grid-column:2;grid-row:1}
+.session-runner .runner-controls{padding:0;border:0}
+.session-players .group-people{display:flex;flex-wrap:wrap;gap:8px}
+.session-players .group-people>div{display:contents}
+.session-players .group-people button{padding:8px;min-height:44px}
+@media(prefers-color-scheme:dark){.storage-brief{background:#182e45;color:var(--ink)}}
+[hidden]{display:none!important} .draft-tools{padding-top:12px;padding-bottom:0} .draft-tools .draft-switch{padding-top:12px}

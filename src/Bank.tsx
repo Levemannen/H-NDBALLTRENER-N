@@ -1,3 +1,4 @@
+import {canLeaveIllustration} from './illustrationDraft';
 import {ExerciseFiltersControl} from './ExerciseFiltersControl';
 import {emptyFilters,normalizeFilters,filteredExercises} from './exerciseFilters';
 import {plannedMinutes} from './sessionFlow';
@@ -103,7 +104,7 @@ export function Detail({e,data,update,add,notify}:{e:Exercise;data:Data;update:(
     <div className="heading"><span className="chip">{shown.categories.slice(0,3).join(' / ')||'Øvelse'}</span><h1>{e.title}</h1>{e.number&&<p className="muted">Øvelse {e.number} · Master v3</p>}{e.unresolved&&<p className="muted">Merket som uavklart i kilden</p>}</div>
     <div className="row wrap">{!e.unresolved&&<button className="primary" onClick={()=>add(shown)}>Legg til i trening</button>}<button onClick={()=>setQuick(!quick)}>{quick?'Full visning':'Hurtigvisning'}</button></div>
     {quick?<QuickExercise e={e} data={data}/>:<>
-      <label>Illustrasjon for<select value={selectedDiagramVariant} onChange={event=>setSelectedDiagramVariant(event.target.value)}><option value="">Grunnøvelse</option>{variants(e).map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label><Illustration key={selectedDiagramVariant} e={e} data={data} update={update} variant={selectedDiagramVariant}/>
+      <label>Illustrasjon for<select value={selectedDiagramVariant} onChange={event=>{if(canLeaveIllustration())setSelectedDiagramVariant(event.target.value);}}><option value="">Grunnøvelse</option>{variants(e).map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></label><Illustration key={selectedDiagramVariant} e={e} data={data} update={update} variant={selectedDiagramVariant}/>
       {(e.meta||equipment.length>0)&&<div className="meta">{e.players&&<div><Users/><span><strong>{e.players.join('–')}</strong><br/>{e.meta?.includes('keepere')?'keepere':'spillere'}</span></div>}{e.minutes&&<div><Timer/><span><strong>{e.minutes.join('–')}</strong><br/>min</span></div>}{!!equipment.length&&<div><TrafficCone/><span>{equipment.join(' ')}</span></div>}</div>}
       {e.meta&&<p className="muted">{e.meta}</p>}
       {note.metadata&&<div className="muted"><strong>Egne metadata</strong><p>{[shown.players&&shown.players.join('–')+' spillere',shown.minutes&&shown.minutes.join('–')+' min',shown.halls?.length&&shown.halls.join(', '),shown.coaches&&shown.coaches+' trener(e)'].filter(Boolean).join(' · ')}</p></div>}

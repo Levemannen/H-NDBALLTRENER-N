@@ -10,16 +10,19 @@ export function variants(e:Exercise):Variant[]{
 }
 export const chosenVariant=(e:Exercise,value?:string)=>variants(e).find(v=>v.id===value)??(value&&e.sections.some(s=>s.label===value)?{id:value,name:value,description:section(e,value),equipment:section(e,'Du trenger'),levels:section(e,'Nivåtilpasning')}:undefined);
 export function sessionText(s:Session,team:string,exercises:Exercise[],mode:'short'|'full'='full'):string{
- const rows=[s.name||'Trening',team,s.date.split('-').reverse().join('.')+(s.startTime?' kl. '+s.startTime:''),s.players+' planlagte spillere · '+s.coaches+' trener(e) · '+s.hall+' hall',total(s)+' minutter'+(s.focus?' · Fokus: '+s.focus:''),''];
+ const rows=[s.name||'Trening',team,s.date.split('-').reverse().join('.')+(s.startTime?' kl. '+s.startTime:''),s.players+' planlagte spillere · '+s.coaches+' trener(e) · '+s.hall+' hall',(total(s)+s.items.reduce((n,i)=>n+(i.transition??0),0))+' minutter inkludert overganger'+(s.focus?' · Fokus: '+s.focus:''),''];
  let elapsed=0;
  for(const [i,item] of s.items.entries()){
   const e=exercises.find(e=>e.id===item.exerciseId),v=e?chosenVariant(e,item.variant):undefined;
-  let clock='';if(s.startTime){const [h,m]=s.startTime.split(':').map(Number);const t=h*60+m+elapsed;clock=String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+' · ';}elapsed+=item.minutes;
-  rows.push((i+1)+'. '+clock+(e?.title??'Ukjent øvelse')+' – '+item.minutes+' min');
-  if(v)rows.push('Variant: '+v.name,...(mode==='full'?v.description:v.description.slice(0,2)));else if(e)rows.push(...(mode==='full'?section(e,'Slik gjør dere'):section(e,'Kort forklart')));
-  if(mode==='full'&&e)rows.push(...section(e,'Slik setter du opp'));
+  const time=(minute:number)=>{if(!s.startTime)return String(minute);const [h,m]=s.startTime.split(':').map(Number),t=h*60+m+minute;return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
+  rows.push(time(elapsed)+'–'+time(elapsed+item.minutes)+(s.startTime?'':' min')+' · '+(e?.title??'Ukjent øvelse'));
+  if(e){const setup=section(e,'Slik setter du opp');if(setup.length)rows.push('Organisering: '+setup.join(' '));}
+  if(v)rows.push('Valgt progresjon: '+v.name,...v.description);else if(e)rows.push(...section(e,'Slik gjør dere'));
+  if(e&&mode==='short'&&!section(e,'Slik gjør dere').length)rows.push(...section(e,'Kort forklart'));
   if(e){const gear=v?.equipment??section(e,'Du trenger'),focus=section(e,'Trenerens fokus');if(mode==='full'&&gear.length)rows.push('Utstyr: '+gear.join(' '));if(focus.length)rows.push('Trenerfokus: '+focus.join(' '));}
-  if(item.comment)rows.push('Kommentar: '+item.comment);rows.push('');
+  if(e&&mode==='short'&&item.comment){const selected=section(e,'Nivåtilpasning').filter(line=>item.comment.includes(line));if(selected.length)rows.push('Tilpasning: '+selected.join(' '));}
+  if(item.comment&&mode==='full')rows.push('Kommentar: '+item.comment);
+  elapsed+=item.minutes;if(item.transition){rows.push(time(elapsed)+'–'+time(elapsed+item.transition)+(s.startTime?'':' min')+' · Overgang og rigging');elapsed+=item.transition;}rows.push('');
  }
  return rows.join('\n').trim();
 }
