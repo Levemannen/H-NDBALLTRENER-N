@@ -1,7 +1,7 @@
 {
   "name": "handballtrenern",
   "private": true,
-  "version": "3.3.1",
+  "version": "3.4.0",
   "packageManager": "pnpm@11.25.0",
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "build": "node scripts/check-rosters.mjs && tsc --noEmit && vite build && node scripts/check-version.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs && node tests/browser-fixes302.mjs && node tests/browser-sync-preference.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/browser-fixes302.mjs && node tests/browser-sync-preference.mjs && node tests/browser-export340.mjs && node tests/browser-export-long340.mjs",
     "test:mobile": "node tests/mobile301.mjs"
   },
   "dependencies": {

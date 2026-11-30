@@ -1,5 +1,5 @@
 import type {FilterPreset} from './FilterPresets';
-import {emptyFilters} from './exerciseFilters.ts';
+import {emptyFilters,normalizeFilters} from './exerciseFilters.ts';
 import {validRosterState,type RosterState} from './rosters.ts';
 import {type Data,type Session,fresh,newSession,parseData,validSession,uid,storageKey,removeFromSession} from './model.ts';
 import {parseDraft,draftKey} from './storage.ts';
@@ -22,7 +22,8 @@ export function migrateV1(data:Data,draft?:Session):Workspace{
 export function parseWorkspace(text:string):Workspace{
  const w=JSON.parse(text) as Workspace;
  if(!w||w.version!==3||!Array.isArray(w.teams)||!w.teams.length||new Set(w.teams.map(t=>t.id)).size!==w.teams.length||!Array.isArray(w.quickCollection)||!w.quickCollection.every(id=>typeof id==='string')||new Set(w.quickCollection).size!==w.quickCollection.length||typeof w.personalize!=='boolean')throw new Error('Ugyldig 3.0-sikkerhetskopi.');
- if(w.filterPresets!==undefined&&(!Array.isArray(w.filterPresets)||!w.filterPresets.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&p.filters&&Object.entries(emptyFilters).every(([key,value])=>typeof p.filters[key as keyof typeof emptyFilters]===typeof value))||new Set(w.filterPresets.map(p=>p.id)).size!==w.filterPresets.length))throw new Error('Ugyldige filteroppsett.');
+ if(w.filterPresets!==undefined&&(!Array.isArray(w.filterPresets)||!w.filterPresets.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&p.filters&&Object.entries(emptyFilters).every(([key,value])=>key==='activity'&&p.filters.activity===undefined||typeof p.filters[key as keyof typeof emptyFilters]===typeof value))||new Set(w.filterPresets.map(p=>p.id)).size!==w.filterPresets.length))throw new Error('Ugyldige filteroppsett.');
+ if(w.filterPresets)w.filterPresets=w.filterPresets.map(p=>({...p,filters:normalizeFilters(p.filters)}));
  if(w.hallPreferences!==undefined&&(!w.hallPreferences||!['sound','vibrate','awake'].every(k=>typeof w.hallPreferences![k as keyof HallPreferences]==='boolean')))throw new Error('Ugyldige hallinnstillinger.');
  if(w.rosterImport!==undefined&&!validRosterState(w.rosterImport))throw new Error('Ugyldig importhistorikk for spillerfilen.');
  if(!activeTeam(w)||activeTeam(w).archived)throw new Error('Aktivt lag mangler eller er arkivert.');
